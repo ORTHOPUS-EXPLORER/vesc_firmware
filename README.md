@@ -143,6 +143,27 @@ git tag -a [version] [commit] -m "VESC Firmware Version [version]"
 git push --tags
 ```
 
+## Orthopus versioning
+
+The Orthopus firmware has its own version, independent from the upstream VESC version
+(`FW_VERSION_MAJOR/MINOR` in `conf_general.h` stays at the VESC base, e.g. 6.05,
+because VESC Tool checks it for compatibility).
+
+The version is a git tag `vMAJOR.MINOR.PATCH`, following semantic versioning:
+
+- **MAJOR**: breaking change for the host side (CAN messages, commands, parameter meaning)
+- **MINOR**: new feature, backward compatible
+- **PATCH**: bug fix
+
+```bash
+git tag -a v1.0.0 -m "Orthopus firmware v1.0.0"
+git push origin v1.0.0     # also triggers the GitHub Release with the built .hex
+```
+
+At build time, `git describe` embeds the version in the firmware (`ORTHOPUS_FW_VERSION`).
+
+Note: run `make <board>_clean` before building, so the version is recompiled even when no source changed.
+
 ## License
 
 The software is released under the GNU General Public License version 3.0

@@ -20,5 +20,10 @@
 #define ARM_GCC_VERSION "undefined"
 #endif
 
+// Track the Orthopus firmware version (git describe on "v*" tags, set by the Makefile)
+#ifndef ORTHOPUS_FW_VERSION
+#define ORTHOPUS_FW_VERSION "undefined"
+#endif
+
 
 #endif  // FIRMWARE_METADATA_H

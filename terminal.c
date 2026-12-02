@@ -1128,6 +1128,7 @@ void terminal_process_string(char *str) {
 			}
 		}
 	} else if (strcmp(argv[0], "fwinfo") == 0) {
+		commands_printf("Orthopus  : %s", ORTHOPUS_FW_VERSION);
 		commands_printf("GIT Branch: %s", GIT_BRANCH_NAME);
 		commands_printf("GIT Hash  : %s", GIT_COMMIT_HASH);
 		commands_printf("Compiler  : %s\n", ARM_GCC_VERSION);

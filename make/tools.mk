@@ -244,3 +244,10 @@ GIT_BRANCH_NAME := $(shell git rev-parse --abbrev-ref HEAD)
 GIT_COMMIT_HASH := $(shell git rev-parse --short HEAD)
 GIT_DIRTY_LABEL := $(shell git diff --quiet || echo -dirty)
 
+# Orthopus firmware version, from the last "v*" tag (see README "Orthopus versioning"):
+#   v1.2.0                -> built exactly on tag v1.2.0
+#   v1.2.0-5-ga6e2f473    -> 5 commits after v1.2.0, at commit a6e2f473
+#   ...-dirty             -> built with uncommitted changes
+# Falls back to the short hash when no "v*" tag exists yet.
+ORTHOPUS_FW_VERSION := $(shell git describe --tags --match 'v*' --dirty --always)
+
