@@ -1,0 +1,57 @@
+name: Build and release firmware
+
+on:
+  # Push a tag (e.g. `git tag v6.66 && git push origin v6.66`) -> build + GitHub Release
+  push:
+    tags: ['v*']
+  # Manual run on any branch -> build only, .hex available as a workflow artifact
+  workflow_dispatch:
+
+env:
+  BOARD: a50s_v23c_8s
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # create the release
+      packages: read    # pull the build image
+    defaults:
+      run:
+        shell: bash
+    container:
+      image: ghcr.io/orthopus-explorer/vesc_firmware:latest
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # full history + tags, needed by `git describe` (ORTHOPUS_FW_VERSION)
+
+      - name: Build ${{ env.BOARD }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          # On a tag the checkout is detached (branch = "HEAD"): embed the tag/branch name instead
+          make -j"$(nproc)" "$BOARD" GIT_BRANCH_NAME="${GITHUB_REF_NAME}"
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p dist
+          cp "build/$BOARD/$BOARD.hex" "dist/${BOARD}_${GITHUB_REF_NAME//\//-}.hex"
+          cd dist && sha256sum *.hex > SHA256SUMS.txt && cat SHA256SUMS.txt
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BOARD }}-${{ github.sha }}
+          path: dist/
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
