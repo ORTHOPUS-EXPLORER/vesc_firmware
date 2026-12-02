@@ -1,0 +1,40 @@
+// Dev container for the VESC / Orthopus firmware.
+// Same image as CI (../Dockerfile): make, git and arm-none-eabi-gcc 7-2018-q2 on PATH.
+// Build from the integrated terminal: make a50s_v23c_8s
+{
+  "name": "vesc_firmware",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": "..",
+    // Reuse the layers published by the docker-publish workflow (no toolchain download)
+    "cacheFrom": "ghcr.io/orthopus-explorer/vesc_firmware:latest"
+  },
+
+  // Non-root "vscode" user, UID/GID matched to the host user so build/ files aren't owned by root
+  "features": {
+    "ghcr.io/devcontainers/features/common-utils:2": {
+      "username": "vscode",
+      "installZsh": false,
+      "installOhMyZsh": false,
+      "upgradePackages": false
+    }
+  },
+  "remoteUser": "vscode",
+  "updateRemoteUserUID": true,
+
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "ms-vscode.cpptools",
+        "ms-vscode.makefile-tools"
+      ],
+      "settings": {
+        "C_Cpp.default.compilerPath": "/opt/gcc-arm/bin/arm-none-eabi-gcc",
+        "C_Cpp.default.intelliSenseMode": "gcc-arm",
+        "C_Cpp.default.cStandard": "gnu99",
+        "makefile.makeDirectory": "${workspaceFolder}",
+        "makefile.configureOnOpen": false
+      }
+    }
+  }
+}

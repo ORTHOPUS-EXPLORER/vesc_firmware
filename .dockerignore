@@ -1,0 +1,2 @@
+# The build image needs no sources (they are mounted at runtime)
+*
